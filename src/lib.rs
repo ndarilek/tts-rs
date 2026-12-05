@@ -2,6 +2,7 @@
 //!  * Currently supported backends are:
 //!  * * Windows
 //!  *   * NVDA via the [NVDA Controller Client](https://github.com/nvaccess/nvda/tree/master/extras/controllerClient) (requires shipping `nvdaControllerClient.dll` with your application)
+//!  *   * DSR via its [client API](https://dsr.demirolcen.net/sdk/client-api) (requires shipping `dsrControllerClient.dll` with your application)
 //!  *   * Screen readers/SAPI via Tolk (requires `tolk` Cargo feature)
 //!  *   * `WinRT`
 //!  * * Linux via [Speech Dispatcher](https://freebsoft.org/speechd)
@@ -42,6 +43,8 @@ pub enum Backends {
     #[cfg(target_vendor = "apple")]
     AvFoundation,
     #[cfg(windows)]
+    Dsr,
+    #[cfg(windows)]
     Nvda,
     #[cfg(target_os = "linux")]
     Orca,
@@ -65,6 +68,8 @@ impl Backends {
             Backends::Android => backends::Android::NAME,
             #[cfg(target_vendor = "apple")]
             Backends::AvFoundation => backends::AvFoundation::NAME,
+            #[cfg(windows)]
+            Backends::Dsr => backends::Dsr::NAME,
             #[cfg(windows)]
             Backends::Nvda => backends::Nvda::NAME,
             #[cfg(target_os = "linux")]
@@ -92,6 +97,8 @@ impl Backends {
             Backends::Android => backends::Android::is_available(),
             #[cfg(target_vendor = "apple")]
             Backends::AvFoundation => backends::AvFoundation::is_available(),
+            #[cfg(windows)]
+            Backends::Dsr => backends::Dsr::is_available(),
             #[cfg(windows)]
             Backends::Nvda => backends::Nvda::is_available(),
             #[cfg(target_os = "linux")]
@@ -496,6 +503,8 @@ impl Tts {
             Backends::Web => Box::new(backends::Web::new(callbacks.clone())?),
             #[cfg(windows)]
             Backends::Nvda => Box::new(backends::Nvda::new()?),
+            #[cfg(windows)]
+            Backends::Dsr => Box::new(backends::Dsr::new()?),
             #[cfg(all(windows, feature = "tolk"))]
             Backends::Tolk => Box::new(
                 backends::Tolk::new().ok_or(Error::BackendUnavailable("Tolk failed to load"))?,
@@ -522,6 +531,8 @@ impl Tts {
         let candidates: &[Backends] = &[
             #[cfg(windows)]
             Backends::Nvda,
+            #[cfg(windows)]
+            Backends::Dsr,
             #[cfg(all(windows, feature = "tolk"))]
             Backends::Tolk,
             #[cfg(windows)]
@@ -1183,7 +1194,7 @@ impl Tts {
     pub fn screen_reader_available() -> bool {
         #[cfg(windows)]
         {
-            if backends::Nvda::is_available() {
+            if backends::Nvda::is_available() || backends::Dsr::is_available() {
                 return true;
             }
             #[cfg(feature = "tolk")]

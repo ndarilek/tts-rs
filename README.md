@@ -4,6 +4,7 @@ This library provides a high-level Text-To-Speech (TTS) interface supporting var
 
 * Windows
   * NVDA via the [NVDA Controller Client](https://github.com/nvaccess/nvda/tree/master/extras/controllerClient) (requires shipping `nvdaControllerClient.dll` with your application)
+  * DSR via its [client API](https://dsr.demirolcen.net/sdk/client-api) (requires shipping `dsrControllerClient.dll` with your application)
   * Screen readers/SAPI via Tolk (requires `tolk` Cargo feature)
   * WinRT
 * Linux via [Speech Dispatcher](https://freebsoft.org/speechd)

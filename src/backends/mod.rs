@@ -5,6 +5,9 @@ mod orca;
 mod speech_dispatcher;
 
 #[cfg(windows)]
+mod dsr;
+
+#[cfg(windows)]
 mod nvda;
 
 #[cfg(all(windows, feature = "tolk"))]
@@ -27,6 +30,9 @@ pub(crate) use self::orca::*;
 
 #[cfg(target_os = "linux")]
 pub(crate) use self::speech_dispatcher::*;
+
+#[cfg(windows)]
+pub(crate) use self::dsr::*;
 
 #[cfg(windows)]
 pub(crate) use self::nvda::*;
